@@ -15,6 +15,7 @@ import { ViewFoot } from "./Hoje";
 
 /* ---------- copy local (pt/en) — verbatim do protótipo ---------- */
 
+import { MetricsOption } from "../components/MetricsOption";
 interface SobreCopy {
   kicker: string;
   title: string;
@@ -104,7 +105,7 @@ const COPY: Record<Lang, SobreCopy> = {
       ["É realmente gratuito?", "Sim. Sem anúncio, sem plano pago e sem pegadinha."],
       [
         "Meus dados são coletados?",
-        "Não. O progresso fica neste dispositivo; não usamos cookies de terceiros nem analytics. O feedback é público, opcional e não deve levar dado pessoal.",
+        "O progresso fica neste dispositivo. As métricas são opcionais e vêm desativadas. O feedback é público, opcional e não deve levar dado pessoal.",
       ],
       [
         "O conteúdo é oficial do ISTQB?",
@@ -119,7 +120,7 @@ const COPY: Record<Lang, SobreCopy> = {
       "Não é afiliado ao ISTQB. O conteúdo é baseado nos syllabus e no glossário públicos; o app é independente. ISTQB®, CTFL®, CTAL-TA®, CTAL-TM®, CT-AI® e CTAL-AT® são marcas registradas do International Software Testing Qualifications Board.",
       "Não é um despejo de questões. Sem banco, a prova aparece como “em breve” — e não abre.",
       "Não é uma conta na nuvem. O progresso fica neste dispositivo; sincronizar entre aparelhos ainda não existe.",
-      "Não coleta dado de estudo. O feedback é público e opcional, e não deve levar dado pessoal nem resultado de prova.",
+      "Métricas de estudo só com sua autorização. O feedback é público e opcional, e não deve levar dado pessoal nem resultado de prova.",
     ],
     noosTitle: "Synapse e Noos.",
     noos: [
@@ -230,7 +231,7 @@ const COPY: Record<Lang, SobreCopy> = {
       ["Is it really free?", "Yes. No ads, no paid plan, no catch."],
       [
         "Is my data collected?",
-        "No. Progress stays on this device; no third-party cookies or analytics. Feedback is public, optional and must not include personal data.",
+        "Progress stays on this device. Metrics are optional and off by default. Feedback is public, optional and must not include personal data.",
       ],
       [
         "Is the content official ISTQB?",
@@ -245,7 +246,7 @@ const COPY: Record<Lang, SobreCopy> = {
       "It is not affiliated with ISTQB. Content is based on public syllabi and the glossary; the app is independent. ISTQB®, CTFL®, CTAL-TA®, CTAL-TM®, CT-AI® and CTAL-AT® are registered trademarks of the International Software Testing Qualifications Board.",
       "It is not a question dump. Without a bank, the exam appears as “coming soon” — and does not open.",
       "It is not a cloud account. Progress stays on this device; cross-device sync does not exist yet.",
-      "It does not collect study data. Feedback is public and optional, and must not carry personal data or exam results.",
+      "Study metrics require your permission. Feedback is public and optional, and must not carry personal data or exam results.",
     ],
     noosTitle: "Synapse and Noos.",
     noos: [
@@ -399,6 +400,7 @@ export function Sobre() {
 
   return (
     <>
+      <MetricsOption lang={lang} />
       <section className="ab-hero" data-od-id="sobre-cabecalho">
         <div className="ab-hero-copy">
           <span className="kicker">

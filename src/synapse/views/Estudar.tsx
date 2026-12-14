@@ -9,6 +9,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { fmt, pad2, useSynapse } from "../store";
+import publicIds from "../data/axon-live-ids.json";
 import type { Question } from "../types";
 import { AxonQuestionLink } from "../components/AxonQuestionLink";
 import { ViewFoot } from "./Hoje";
@@ -71,6 +72,7 @@ export function Estudar() {
   function startSession(ch: number) {
     const qs = ss.questionsFor()[String(ch)] || [];
     if (!qs.length) return;
+    window.dispatchEvent(new CustomEvent("noos:metrics", { detail: { type: "study" } }));
     setSession({
       ch: Number(ch),
       qs,
@@ -90,6 +92,7 @@ export function Estudar() {
   function startSavedSession() {
     const qs = ss.savedQuestions();
     if (!qs.length) return;
+    window.dispatchEvent(new CustomEvent("noos:metrics", { detail: { type: "study" } }));
     setSession({
       ch: 0,
       qs,
@@ -123,6 +126,11 @@ export function Estudar() {
       ss.markSeen(q.id, ch);
     }
     ss.recordAttempt(q.id, ch, ok);
+    window.dispatchEvent(
+      new CustomEvent("noos:metrics", {
+        detail: { type: "answer", q: publicIds[q.id as keyof typeof publicIds], ok },
+      })
+    );
     setSession({ ...s, checked: true, correct: ok ? s.correct + 1 : s.correct, answered });
     window.setTimeout(() => ss.focusId("fbTitle"), 0);
     ss.announce(
