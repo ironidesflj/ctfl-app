@@ -27,7 +27,8 @@
     "@ironidesflj/axon": "0.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^7.18.1"
+    "react-router": "7.18.5",
+    "react-router-dom": "7.18.5"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
@@ -35,7 +36,7 @@
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
-    "@vitejs/plugin-react": "^4.3.1",
+    "@vitejs/plugin-react": "5.2.0",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.4",
     "eslint-config-prettier": "^10.1.8",
@@ -45,8 +46,12 @@
     "globals": "^17.7.0",
     "jsdom": "^29.1.1",
     "prettier": "^3.8.4",
-    "vite": "^5.4.2",
-    "vite-plugin-pwa": "^0.20.5",
+    "vite": "6.4.6",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1",
+    "terser": "5.51.4",
+    "zod": "4.6.7"
   }
 }
