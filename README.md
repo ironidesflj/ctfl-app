@@ -94,6 +94,10 @@ workflows do repositório do banco.
 
 ## Manifesto Axon público
 
+A revisão de referências recupera o acesso ao syllabus CTAL-TA v4.0 para
+108 questões CTAL-TA e três CTFL. O snapshot passa à versão 2 apenas nos
+111 registros alterados. IDs, alternativas e respostas permanecem iguais.
+
 O arquivo `/manifest.jsonl` contém um registro pt-BR por questão de estudo.
 As 1.390 questões de estudo oferecem acesso à comunidade em PT e EN.
 O Hub exibe a questão em português nos dois idiomas. O checksum Axon cobre o snapshot. A explicação bilíngue fica no app.

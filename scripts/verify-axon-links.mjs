@@ -1,4 +1,5 @@
 // A promoção só é permitida depois da publicação das duas cópias e das rotas.
+import { verifyVersions } from "./lib/axon-versions.mjs";
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -17,13 +18,15 @@ const [app, hub, xml] = await Promise.all(
 );
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 assert.equal(hash(app), hash(hub), "publicações divergentes");
-const ids = new Set(
-  hub
+const parse = (bytes) =>
+  bytes
     .toString()
     .trim()
     .split("\n")
-    .map((line) => JSON.parse(line).id)
-);
+    .map((line) => JSON.parse(line));
+const published = parse(hub);
+verifyVersions(published, parse(fs.readFileSync("public/manifest.jsonl")));
+const ids = new Set(published.map((r) => r.id));
 const urls = Array.from(xml.toString().matchAll(/<loc>([^<]+)<\/loc>/g), (match) => match[1]);
 const sitemap = new Set(urls);
 assert.equal(sitemap.size, urls.length, "sitemap duplicado");

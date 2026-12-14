@@ -1,5 +1,14 @@
 # Publicação de estudo SYN · 13/12/2026
 
+## Revisão de fontes SYN
+
+Banco PR #14. O download oficial 5745 substitui o PDF com erro 403 em
+111 registros. Em cada edição, incrementar a versão do snapshot no banco,
+regenerar o manifesto e validar contra a publicação anterior. O PR exige
+incremento unitário se o checksum mudar e versão estável nos demais casos.
+Após o deploy, aguardar revisão manual da ingestão e conferir a paridade.
+SYN-CTALTA-00110 mantém a fonte ASQ com ressalva de acesso automatizado.
+
 Banco 1.11.0 integrado pelo PR #13 (`ab36c7d`). O Synapse publicou o
 manifesto no PR #50 (`06bd756`) e o Hub o incorporou no PR #32 (`9643ed4`).
 Os 959 novos links somam-se aos 431 existentes. As cinco provas oferecem
