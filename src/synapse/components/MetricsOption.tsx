@@ -9,8 +9,8 @@ export function MetricsOption({ lang }: { lang: string }) {
       <h2>{lang === "pt" ? "Privacidade" : "Privacy"}</h2>
       <p>
         {lang === "pt"
-          ? "Se você aceitar, o Cortex registra acessos, cliques, sessões de estudo, início e fim de simulados, códigos das questões de estudo e acertos por até 35 dias. Usa um código aleatório por navegador, sem nome ou texto das respostas. Você pode desativar e apagar os dados aqui. Seu progresso não muda."
-          : "If you opt in, Cortex records visits, clicks, study sessions, exam starts and finishes, study question IDs and correctness for up to 35 days. It uses a random browser ID without names or answer text. You can opt out and erase this data here. Your progress is unaffected."}
+          ? "Se você aceitar, o Cortex registra campanha de origem, acessos, cliques, sessões de estudo, início e fim de simulados, códigos das questões de estudo e acertos por até 35 dias. Usa um código aleatório por navegador, sem nome ou texto das respostas. Você pode desativar e apagar os dados aqui. Seu progresso não muda."
+          : "If you opt in, Cortex records referral campaign, visits, clicks, study sessions, exam starts and finishes, study question IDs and correctness for up to 35 days. It uses a random browser ID without names or answer text. You can opt out and erase this data here. Your progress is unaffected."}
       </p>
       <button
         lang={lang}
