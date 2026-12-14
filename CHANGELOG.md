@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.3.1 · 14/12/2026
+
+Corrigida a avaliação de alternativas embaralhadas em simulados e treinos
+das cinco provas. A nota, o histórico novo, a revisão e os indicadores por
+capítulo passam a usar a mesma resposta. O acesso direto à rota de simulado
+também funciona em uma sessão nova da Vercel. Resultados anteriores foram
+preservados e podem estar incorretos.
+
 ## Revisão de referências SYN
 
 A revisão de referências recupera o acesso ao syllabus CTAL-TA v4.0 para

@@ -611,3 +611,47 @@ test("offline real em build de produção: visita online uma vez, desliga rede, 
   // Restaura a rede para testes subsequentes
   await context.setOffline(false);
 });
+
+test("simulado corrige pela opção original após teclado, troca de idioma e retomada", async ({
+  page,
+}) => {
+  const bank = JSON.parse(
+    readFileSync(new URL("../src/synapse/data/banks/ctfl-exam.json", import.meta.url), "utf8")
+  );
+  const q = Object.values(bank)
+    .flat()
+    .find((item) => item.id === "ch1-12");
+  const order = [1, 2, 3, 0];
+  await page.addInitScript((id) => {
+    if (!localStorage.getItem("synapse.examdraft.v1")) {
+      localStorage.setItem(
+        "synapse.examdraft.v1",
+        JSON.stringify({
+          cert: "ctfl",
+          questionIds: [id],
+          optOrder: [[1, 2, 3, 0]],
+          answers: [null],
+          flags: [false],
+          durations: [0],
+          idx: 0,
+          custom: true,
+          timeLeft: 600,
+          savedAt: Date.now(),
+        })
+      );
+    }
+  }, q.id);
+  await page.goto("/ctfl/simulado?tab=simulado");
+  await page.getByRole("button", { name: "Retomar", exact: true }).click();
+  const idx = order.indexOf(q.answer);
+  await expect(page.locator(".opt-text").nth(idx)).toHaveText(q.options.pt[q.answer]);
+  await page.keyboard.press(String(idx + 1));
+  await expect(page.locator('input[name="examAnswer"]').nth(idx)).toBeChecked();
+  await page.reload();
+  await page.getByRole("button", { name: "Retomar", exact: true }).click();
+  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await expect(page.locator('input[name="examAnswer"]').nth(idx)).toBeChecked();
+  await expect(page.locator(".opt-text").nth(idx)).toHaveText(q.options.en[q.answer]);
+  await page.getByRole("button", { name: "Finish exam", exact: true }).click();
+  await expect(page.locator(".sim-score")).toContainText("1/1 · 100%");
+});

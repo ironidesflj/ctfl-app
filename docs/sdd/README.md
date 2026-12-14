@@ -7,6 +7,8 @@ recente deste checkout.
 
 ## Arquivos ativos
 
+- `spec-simulado-alternativas.md` acompanha identidade das opções, correção e retomada.
+
 - `constitution.md`: regras permanentes de decisão, execução e fechamento.
 - `current-state.md`: estado verificado e histórico de integrações dos dois
   repositórios.

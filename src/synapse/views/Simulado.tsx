@@ -23,6 +23,7 @@ import { useEffect, useReducer, useRef, useState } from "react";
 import { clearExamDraft, fmt, loadExamDraft, pad2, saveExamDraft, useSynapse } from "../store";
 import type { Cert, ExamDraft, Question } from "../types";
 import { AxonQuestionLink } from "../components/AxonQuestionLink";
+import { originalOption, shuffleOptionOrder } from "../option-order";
 import { ViewFoot } from "./Hoje";
 
 const LETTERS = ["A", "B", "C", "D", "E"];
@@ -57,12 +58,21 @@ export interface Verdict {
   passed: boolean;
 }
 
+type ExamResponses = Pick<ExamState, "qs" | "answers" | "optOrder">;
+
+function selectedOption(exam: ExamResponses, i: number) {
+  return originalOption(exam.optOrder[i], exam.answers[i]);
+}
+
+function isCorrectAt(exam: ExamResponses, i: number) {
+  return selectedOption(exam, i) === exam.qs[i].answer;
+}
+
 export function examVerdict(
-  questions: Question[],
-  answers: (number | null)[],
-  rules: NonNullable<Cert["exam"]>,
-  custom = false
+  exam: ExamResponses & Pick<ExamState, "custom">,
+  rules: NonNullable<Cert["exam"]>
 ): Verdict {
+  const { qs: questions, custom } = exam;
   const scoring = rules.scoring === "points" ? "points" : "count";
   const ptsOf = (q: Question) => (scoring === "points" ? POINTS_BY_K[String(q.k)] || 1 : 1);
   let score = 0;
@@ -70,7 +80,7 @@ export function examVerdict(
   let pointsTotal = 0;
   questions.forEach((q, i) => {
     pointsTotal += ptsOf(q);
-    if (answers[i] !== null && answers[i] !== undefined && answers[i] === q.answer) {
+    if (isCorrectAt(exam, i)) {
       score += 1;
       points += ptsOf(q);
     }
@@ -102,6 +112,7 @@ interface ExamState {
   qs: Question[];
   /** ordem embaralhada das opções por questão (índices originais) */
   optOrder: number[][];
+  /** Posição visual em optOrder, inclusive no rascunho v1. */
   answers: (number | null)[];
   flags: boolean[];
   durations: number[];
@@ -117,7 +128,6 @@ interface ExamState {
   customMinutes: number | null;
   /** prática: questão conferida (feedback imediato) */
   checked: boolean;
-  practiceCorrect: number;
 }
 
 const initialExam: ExamState = {
@@ -139,7 +149,6 @@ const initialExam: ExamState = {
   customCount: null,
   customMinutes: null,
   checked: false,
-  practiceCorrect: 0,
 };
 
 type ReviewFilter = ExamState["reviewFilter"];
@@ -259,13 +268,10 @@ function reducer(state: ExamState, action: Action): ExamState {
       if (state.checked || state.mode !== "practice") return state;
       const answers = state.answers.slice();
       answers[state.idx] = action.opt;
-      const q = state.qs[state.idx];
-      const ok = action.opt === q.answer;
       return {
         ...state,
         answers,
         checked: true,
-        practiceCorrect: state.practiceCorrect + (ok ? 1 : 0),
       };
     }
     case "NEXT_PRACTICE": {
@@ -505,10 +511,8 @@ export function Simulado() {
        sem a cert a chave por cert sobrevive e o banner de retomada volta. */
     clearExamDraft(state.cert);
     setDraft(null);
-    const verdict = examVerdict(exam.qs, exam.answers, rs, exam.custom);
-    const wrongIds = exam.qs
-      .filter((_q, i) => exam.answers[i] !== exam.qs[i].answer)
-      .map((q) => q.id);
+    const verdict = examVerdict(exam, rs);
+    const wrongIds = exam.qs.filter((_q, i) => !isCorrectAt(exam, i)).map((q) => q.id);
     ss.logExam({
       pct: verdict.pct,
       passed: verdict.passed,
@@ -659,7 +663,7 @@ export function Simulado() {
     const qs = exam.custom ? buildCustom() : buildOfficial();
     if (!qs.length) return;
     window.dispatchEvent(new CustomEvent("noos:metrics", { detail: { type: "start" } }));
-    const optOrder = qs.map((q) => shuffle(q.options[lang].map((_x, i) => i)));
+    const optOrder = qs.map((q) => shuffleOptionOrder(q.options[lang].length));
     dispatch({
       type: "START",
       qs,
@@ -685,7 +689,7 @@ export function Simulado() {
     const map = bankById();
     const qs = shuffle(lastWrong.map((id) => map.get(id)).filter((q): q is Question => !!q));
     if (!qs.length) return;
-    const optOrder = qs.map((q) => shuffle(q.options[lang].map((_x, i) => i)));
+    const optOrder = qs.map((q) => shuffleOptionOrder(q.options[lang].length));
     dispatch({ type: "START", qs, optOrder, timeLeft: 0, mode: "practice", custom: false });
     ss.scrollTop();
     window.setTimeout(() => ss.focusId("qTitle"), 0);
@@ -698,13 +702,43 @@ export function Simulado() {
       return;
     }
     const map = bankById();
-    const qs = d.questionIds.map((id) => map.get(id)).filter((q): q is Question => !!q);
+    const positions = d.questionIds.flatMap((id, i) => (map.has(id) ? [i] : []));
+    const qs = positions.map((i) => map.get(d.questionIds[i])!);
     if (!qs.length) {
       clearExamDraft(state.cert);
       setDraft(null);
       return;
     }
-    dispatch({ type: "RESUME", draft: d, qs });
+    // Nunca corrigir uma marcação se a ordem que lhe dava sentido foi perdida.
+    const optOrder = positions.map((i) => d.optOrder[i]);
+    const answers = qs.map((q, i) => {
+      const order = optOrder[i];
+      const count = q.options.pt.length;
+      if (
+        !order ||
+        order.length !== count ||
+        new Set(order).size !== count ||
+        !order.every((n) => Number.isInteger(n) && n >= 0 && n < count)
+      ) {
+        optOrder[i] = Array.from({ length: count }, (_, j) => j);
+        return null;
+      }
+      const position = d.answers[positions[i]];
+      return originalOption(order, position) === null ? null : position;
+    });
+    dispatch({
+      type: "RESUME",
+      draft: {
+        ...d,
+        answers,
+        optOrder,
+        questionIds: qs.map((q) => q.id),
+        idx: positions.filter((i) => i < d.idx).length,
+        flags: positions.map((i) => d.flags[i] ?? false),
+        durations: positions.map((i) => d.durations[i] ?? 0),
+      },
+      qs,
+    });
     ss.scrollTop();
     window.setTimeout(() => ss.focusId("qTitle"), 0);
   }
@@ -717,9 +751,9 @@ export function Simulado() {
 
   /* treino das erradas direto do resultado */
   function trainWrongFromResult() {
-    const wrongQs = exam.qs.filter((_q, i) => exam.answers[i] !== exam.qs[i].answer);
+    const wrongQs = exam.qs.filter((_q, i) => !isCorrectAt(exam, i));
     if (!wrongQs.length) return;
-    const optOrder = wrongQs.map((q) => shuffle(q.options[lang].map((_x, i) => i)));
+    const optOrder = wrongQs.map((q) => shuffleOptionOrder(q.options[lang].length));
     dispatch({
       type: "START",
       qs: wrongQs,
@@ -1019,14 +1053,14 @@ export function Simulado() {
 
   if (exam.phase === "result") {
     const isExam = exam.mode === "exam";
-    const verdict = isExam ? examVerdict(exam.qs, exam.answers, rules, exam.custom) : null;
-    const score = exam.qs.reduce((acc, q, i) => acc + (exam.answers[i] === q.answer ? 1 : 0), 0);
+    const verdict = isExam ? examVerdict(exam, rules) : null;
+    const score = verdict?.score ?? exam.qs.filter((_q, i) => isCorrectAt(exam, i)).length;
     const pct = verdict ? verdict.pct : Math.round((score / Math.max(1, exam.qs.length)) * 100);
     const displayScore = verdict
       ? verdict.scoring === "points"
         ? verdict.points
         : verdict.score
-      : exam.practiceCorrect;
+      : score;
     const displayTotal = verdict
       ? verdict.scoring === "points"
         ? verdict.pointsTotal
@@ -1050,7 +1084,7 @@ export function Simulado() {
       const ch = String(q.ch);
       chapterStats[ch] = chapterStats[ch] || { total: 0, correct: 0 };
       chapterStats[ch].total += 1;
-      if (exam.answers[i] === q.answer) chapterStats[ch].correct += 1;
+      if (isCorrectAt(exam, i)) chapterStats[ch].correct += 1;
     });
     let weakest: { ch: string; pct: number } | null = null;
     for (const ch of Object.keys(chapterStats)) {
@@ -1063,10 +1097,10 @@ export function Simulado() {
       ? ss.chapterOf(Number(weakestChapter.ch))?.name[lang] || weakestChapter.ch
       : "";
 
-    const wrongCount = exam.qs.filter((_q, i) => exam.answers[i] !== exam.qs[i].answer).length;
+    const wrongCount = exam.qs.length - score;
 
     /* revisão com filtros */
-    const isCorrect = (i: number) => exam.answers[i] === exam.qs[i].answer;
+    const isCorrect = (i: number) => isCorrectAt(exam, i);
     const isBlank = (i: number) => exam.answers[i] === null || exam.answers[i] === undefined;
     const FILTER_DEFS: { id: ReviewFilter; label: string; test: (i: number) => boolean }[] = [
       { id: "wrong", label: t("reviewFilterWrong"), test: (i) => !isBlank(i) && !isCorrect(i) },
@@ -1158,7 +1192,7 @@ export function Simulado() {
               <span className="sk">{t("practiceTitle")}</span>
               <h1>{t("practiceTitle")}</h1>
               <div className="sc">
-                {exam.practiceCorrect}
+                {score}
                 <small>{fmt(ss.t("session.scoreOf"), { total: exam.qs.length })}</small>
               </div>
               <p className="aside-note">{t("footnote")}</p>
@@ -1263,12 +1297,8 @@ export function Simulado() {
             ) : (
               reviewItems.map(({ q, i }) => {
                 const ok = isCorrect(i);
-                const chosenOpt = exam.answers[i];
-                const order = exam.optOrder[i] || q.options[lang].map((_x, j) => j);
-                const chosenText =
-                  chosenOpt === null || chosenOpt === undefined
-                    ? null
-                    : q.options[lang][order[chosenOpt]];
+                const chosenOpt = selectedOption(exam, i);
+                const chosenText = chosenOpt === null ? null : q.options[lang][chosenOpt];
                 const correctText = q.options[lang][q.answer];
                 return (
                   <article
@@ -1317,10 +1347,11 @@ export function Simulado() {
 
   const q = exam.qs[exam.idx];
   if (!q) return null;
-  const order = exam.optOrder[exam.idx] || q.options[lang].map((_x, i) => i);
+  const order = exam.optOrder[exam.idx];
   const optTexts = order.map((orig) => q.options[lang][orig] ?? "");
   const isExam = exam.mode === "exam";
   const answered = !isExam && exam.checked;
+  const practiceOk = answered && isCorrectAt(exam, exam.idx);
   const isLast = exam.idx === exam.qs.length - 1;
   const timerClass = exam.timeLeft <= 300 ? "danger" : exam.timeLeft <= 600 ? "warn" : "";
   const chapterName = ss.chapterOf(q.ch)?.name[lang] || String(q.ch);
@@ -1472,16 +1503,14 @@ export function Simulado() {
         {answered && (
           <section
             className="feedback"
-            data-result={exam.answers[exam.idx] === q.answer ? "ok" : "no"}
+            data-result={practiceOk ? "ok" : "no"}
             aria-labelledby="fbTitle"
           >
             <h2 className="fb-head" id="fbTitle" tabIndex={-1}>
               <span className="fb-mark" aria-hidden="true">
-                {exam.answers[exam.idx] === q.answer ? "✓" : "×"}
+                {practiceOk ? "✓" : "×"}
               </span>
-              {exam.answers[exam.idx] === q.answer
-                ? ss.t("session.correct")
-                : ss.t("session.wrong")}
+              {practiceOk ? ss.t("session.correct") : ss.t("session.wrong")}
             </h2>
             <p className="fb-exp">{q.exp[lang]}</p>
             <p className="fb-ref">

@@ -373,12 +373,12 @@ describe("Synapse 4.1 · Telas e Fluxos Caderno", () => {
     });
   });
 
-  it("Novidades da versão: abre automaticamente na atualização da 4.2.0 e marca como vista", async () => {
-    localStorage.setItem("synapse.ver.v1", "4.2.0");
+  it("Novidades da versão: abre automaticamente na atualização da 4.3.0 e marca como vista", async () => {
+    localStorage.setItem("synapse.ver.v1", "4.3.0");
     render(<App />);
 
     const dialog = await screen.findByRole("dialog", {
-      name: /CTAL-AT v2\.0 completa o catálogo do Synapse/i,
+      name: /Correção da nota dos simulados/i,
     });
     expect(dialog).toBeVisible();
     expect(screen.getByText(new RegExp(`Novidades da versão v${APP_VERSION}`))).toBeInTheDocument();
@@ -386,9 +386,7 @@ describe("Synapse 4.1 · Telas e Fluxos Caderno", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Entendi$/i }));
 
     await waitFor(() => {
-      expect(
-        screen.queryByRole("dialog", { name: /CTAL-AT v2\.0 completa o catálogo do Synapse/i })
-      ).toBeNull();
+      expect(screen.queryByRole("dialog", { name: /Correção da nota dos simulados/i })).toBeNull();
     });
     expect(localStorage.getItem("synapse.ver.v1")).toBe(APP_VERSION);
   });
@@ -401,15 +399,13 @@ describe("Synapse 4.1 · Telas e Fluxos Caderno", () => {
     fireEvent.click(trigger);
 
     const dialog = await screen.findByRole("dialog", {
-      name: /CTAL-AT v2\.0 completa o catálogo do Synapse/i,
+      name: /Correção da nota dos simulados/i,
     });
     expect(dialog).toBeVisible();
 
     fireEvent.click(screen.getByRole("button", { name: /^Entendi$/i }));
     await waitFor(() => {
-      expect(
-        screen.queryByRole("dialog", { name: /CTAL-AT v2\.0 completa o catálogo do Synapse/i })
-      ).toBeNull();
+      expect(screen.queryByRole("dialog", { name: /Correção da nota dos simulados/i })).toBeNull();
     });
   });
 });

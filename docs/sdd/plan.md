@@ -1,3 +1,17 @@
+# Synapse 4.3.1 · 14/12/2026
+
+## Simulado
+
+Manter a matriz de permutações no CI e repetir o cenário PT/EN a cada mudança na correção ou nos rascunhos.
+
+[Contrato, causa e critérios de aceite](spec-simulado-alternativas.md).
+
+O Hub incorporou as 111 referências corrigidas no PR #33 (`04d7e7c`).
+A revisão editorial do banco #15 e a verificação de títulos do app #54
+seguem em PRs separados.
+
+## Histórico
+
 # Synapse 4.3.0 · 13/12/2026
 
 ## Revisão de fontes SYN
