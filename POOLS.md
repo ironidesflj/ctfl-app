@@ -1,4 +1,7 @@
-# Pools de estudo e simulado · Synapse 4.3.0
+# Pools de estudo e simulado · Synapse 4.3.1
+
+A posição de uma alternativa muda a cada sorteio. A correção usa sua posição
+original no banco. Veja a [regra de avaliação](docs/sdd/spec-simulado-alternativas.md).
 
 | Prova        | Estudo | Simulado | Noos antes | Noos agora |
 | ------------ | -----: | -------: | ---------: | ---------: |

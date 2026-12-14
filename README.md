@@ -1,8 +1,13 @@
 # Synapse — Multi-Certificação ISTQB
 
-App de preparação para exames de certificação ISTQB. A versão 4.3.0 está na
+App de preparação para exames de certificação ISTQB. A versão 4.3.1 está na
 `main` e em produção. Usa React + Vite, pode ser instalada como PWA e oferece
 suporte offline.
+
+**Notas de simulados anteriores à 4.3.1 podem estar incorretas.** A atualização
+corrige a avaliação das alternativas embaralhadas. O histórico local não
+guarda os dados necessários para recalcular notas antigas. Faça um novo
+simulado para medir seu desempenho.
 
 ## Catálogo ativo
 

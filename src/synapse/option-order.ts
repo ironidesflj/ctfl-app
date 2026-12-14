@@ -7,3 +7,8 @@ export function shuffleOptionOrder(count: number): number[] {
   }
   return order;
 }
+
+/** O rascunho v1 armazena a posição visual. Só o índice original identifica a opção. */
+export function originalOption(order: readonly number[], position: number | null | undefined) {
+  return position == null ? null : (order[position] ?? null);
+}

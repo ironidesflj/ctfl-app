@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import ctflExam from "../data/banks/ctfl-exam.json";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import App from "../../App.jsx";
 import ctAiExam from "../data/banks/ct-ai-exam.json";
@@ -226,4 +227,92 @@ describe("Simulado · limpeza do rascunho por cert (regressão P1)", () => {
     }, 0);
     expect(totalPts).toBe(52);
   });
+});
+
+// Reprodução controlada de 13/12 com seis questões de controle do mesmo capítulo.
+const reportedIds = ["ch1-12", "ch1-73", "ch1-60", "ch1-18"];
+const chapter = new Map(ctflExam["1"].map((q) => [q.id, q]));
+async function resumeAtEnd(questionIds, optOrder, answers) {
+  localStorage.setItem(
+    "synapse.examdraft.v1",
+    JSON.stringify({
+      cert: "ctfl",
+      questionIds,
+      optOrder,
+      answers,
+      custom: true,
+      timeLeft: 600,
+      idx: questionIds.length - 1,
+      savedAt: Date.now(),
+    })
+  );
+  openQuizRoute();
+  const { container } = render(<App />);
+  fireEvent.click(await screen.findByRole("button", { name: /^Retomar$/ }));
+  fireEvent.click(await screen.findByRole("button", { name: /Finalizar simulado/i }));
+  await waitFor(() => expect(container.querySelector(".sim-score")).not.toBeNull());
+  return container;
+}
+
+it("corrige a prova personalizada restaurada pela identidade e treina só os erros reais", async () => {
+  const ids = [
+    "ch1-02",
+    "ch1-06",
+    "ch1-12",
+    "ch1-24",
+    "ch1-28",
+    "ch1-73",
+    "ch1-60",
+    "ch1-29",
+    "ch1-39",
+    "ch1-18",
+  ];
+  const orders = ids.map((id) => (reportedIds.includes(id) ? [1, 2, 3, 0] : [0, 1, 2, 3]));
+  const answers = ids.map(
+    (id, i) => (orders[i].indexOf(chapter.get(id).answer) + Number(i === 0 || i === 7)) % 4
+  );
+  const container = await resumeAtEnd(ids, orders, answers);
+  expect(container.querySelector(".sim-score").textContent).toContain("8/10 · 80%");
+  expect(container.querySelector(".sim-verdict.ok")).not.toBeNull();
+  expect(JSON.parse(localStorage.getItem("synapse.exams.v1")).ctfl[0]).toMatchObject({
+    pct: 80,
+    passed: true,
+    wrongIds: [ids[0], ids[7]],
+  });
+  fireEvent.click(screen.getByRole("button", { name: /Revisar prova/i }));
+  expect(container.querySelectorAll(".sim-review-item")).toHaveLength(2);
+  expect(screen.getByRole("button", { name: /Treinar as 2 erradas/i })).toBeVisible();
+});
+
+it("rejeita falso acerto e confere a opção reembaralhada no treino", async () => {
+  const q = chapter.get("ch1-12");
+  const container = await resumeAtEnd([q.id], [[1, 2, 3, 0]], [q.answer]);
+  expect(container.querySelector(".sim-score").textContent).toContain("0/1");
+  const rng = vi.spyOn(Math, "random").mockReturnValue(0);
+  try {
+    fireEvent.click(screen.getByRole("button", { name: /Treinar as 1 erradas/i }));
+    const index = Array.from(container.querySelectorAll(".opt-text")).findIndex(
+      (el) => el.textContent === q.options.pt[q.answer]
+    );
+    expect(index).not.toBe(q.answer);
+    fireEvent.click(optionInputs(container)[index]);
+    expect(container.querySelector(".feedback").dataset.result).toBe("ok");
+    expect(container.querySelector(".opt.is-correct input").checked).toBe(true);
+  } finally {
+    rng.mockRestore();
+  }
+});
+
+it("mantém as respostas alinhadas ao pular ID ausente e deixa ordem inválida em branco", async () => {
+  const container = await resumeAtEnd(
+    ["ausente", "ch1-12", "ch1-18"],
+    [
+      [0, 1, 2, 3],
+      [1, 2, 3, 0],
+      [3, 3, 1, 0],
+    ],
+    [0, 1, 0]
+  );
+  expect(container.querySelector(".sim-score").textContent).toContain("1/2");
+  expect(JSON.parse(localStorage.getItem("synapse.exams.v1")).ctfl[0].wrongIds).toEqual(["ch1-18"]);
 });

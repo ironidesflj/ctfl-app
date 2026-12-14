@@ -1,3 +1,17 @@
+# Synapse 4.3.1 · 14/12/2026
+
+## Simulado
+
+A correção abrange as cinco provas, o treino e a retomada de rascunhos v1. O histórico anterior permanece sem recálculo.
+
+[Contrato, causa e critérios de aceite](spec-simulado-alternativas.md).
+
+O Hub incorporou as 111 referências corrigidas no PR #33 (`04d7e7c`).
+A revisão editorial do banco #15 e a verificação de títulos do app #54
+seguem em PRs separados.
+
+## Histórico
+
 # Synapse 4.3.0 · 13/12/2026
 
 ## Revisão de fontes SYN
