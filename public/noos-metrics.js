@@ -9,6 +9,17 @@
   window.__noosMetrics = true;
   const key = "noos.metrics.v1",
     url = "https://cortex.noos.study/events";
+  const tags = new URLSearchParams(location.search);
+  const variant = tags.get("utm_content") || "";
+  const marked =
+    app === "synapse" &&
+    tags.get("utm_source") === "linkedin" &&
+    tags.get("utm_medium") === "organic_social" &&
+    tags.get("utm_campaign") === "ctfl_fundamentos" &&
+    /^(desafio|explicacao)_ctfl_(00001|00006|00010|00019)(_direto)?$/.test(variant) &&
+    ["utm_source", "utm_medium", "utm_campaign", "utm_content"].every(
+      (k) => tags.getAll(k).length === 1
+    );
   const read = () => {
     try {
       return JSON.parse(localStorage.getItem(key) || "null");
@@ -79,6 +90,13 @@
       const s = read();
       if (!s || s.erase) return;
       const e = { type, id: uuid(), at: Date.now() };
+      if (type === "open" && marked && !s.originSet && !s.first && s.campaignConsent) {
+        s.campaign = variant;
+        s.acquired = e.at;
+      }
+      if (type === "open") s.originSet = true;
+      if (s.campaign && e.at >= s.acquired && e.at - s.acquired < 35 * 86400000)
+        e.campaign = s.campaign;
       if (type === "answer") {
         if (!detail.q) return;
         e.q = detail.q;
@@ -128,7 +146,7 @@
       if (s) {
         save({ installation: s.installation, events: [], erase: true });
         void flush();
-      } else if (save({ installation: uuid(), events: [] })) track("open");
+      } else if (save({ installation: uuid(), events: [], campaignConsent: true })) track("open");
       display();
       return;
     }

@@ -7,6 +7,7 @@
    sessão. Nada aqui inventa número: tudo vem do estado local.
    =========================================================== */
 
+import { MetricsOption } from "../components/MetricsOption";
 import { useRef, useState } from "react";
 import { daysAgo, dayKey, fmt, pad2, useSynapse } from "../store";
 import { parseTimeHHMM } from "../reminder";
@@ -587,6 +588,12 @@ export function Hoje() {
         </aside>
       </div>
 
+      <details>
+        <summary>
+          {lang === "pt" ? "Privacidade e métricas opcionais" : "Privacy and optional metrics"}
+        </summary>
+        <MetricsOption lang={lang} />
+      </details>
       <ViewFoot label={t("today.footnote")} tail={`Synapse · ${t("nav.hoje")} · ${c.code}`} />
     </>
   );
