@@ -230,7 +230,7 @@ export function buildManifestRecords({ bankDir, appRoot: root = appRoot() } = {}
         topics: [question.domain],
         difficulty: "unrated",
         lang: "pt-BR",
-        version: 1,
+        version: item.version ?? 1,
         checksum: computeChecksum(snapshot),
         aliases: [],
         snapshot,
@@ -341,7 +341,8 @@ export function validateManifestJsonl(
     const record = records[i];
     assertRecordShape(record);
     if (record.lang !== "pt-BR") throw new Error(`linha ${i + 1}: lang deve ser pt-BR`);
-    if (record.version !== 1) throw new Error(`linha ${i + 1}: version deve ser 1`);
+    if (!Number.isSafeInteger(record.version) || record.version < 1)
+      throw new Error(`linha ${i + 1}: version deve ser inteiro positivo`);
     if (record.difficulty !== "unrated")
       throw new Error(`linha ${i + 1}: difficulty deve ser unrated`);
     if (!Array.isArray(record.aliases) || record.aliases.length !== 0) {

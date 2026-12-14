@@ -1,5 +1,11 @@
 # Changelog
 
+## Revisão de referências SYN
+
+A revisão de referências recupera o acesso ao syllabus CTAL-TA v4.0 para
+108 questões CTAL-TA e três CTFL. O snapshot passa à versão 2 apenas nos
+111 registros alterados. IDs, alternativas e respostas permanecem iguais.
+
 ## 13/12/2026 · Axon SYN
 
 Ativados 959 links adicionais após a publicação do manifesto no Hub. Os 431 vínculos anteriores foram preservados.

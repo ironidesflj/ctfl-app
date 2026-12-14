@@ -4,6 +4,7 @@
 // commitado contra o parser/checksum reais do Axon e contra o pool de estudo
 // do próprio app (`src/synapse/data/banks/`), garantindo que nenhuma questão
 // de simulado vaze para o contrato.
+import { verifyVersions } from "../../scripts/lib/axon-versions.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
@@ -71,10 +72,10 @@ describe("manifesto público /manifest.jsonl (D4)", () => {
     }
   });
 
-  it("usa metadados fixos do contrato (pt-BR, version 1, unrated, aliases vazios)", () => {
+  it("usa metadados fixos do contrato (pt-BR, versão positiva, unrated, aliases vazios)", () => {
     for (const record of records) {
       expect(record.lang).toBe("pt-BR");
-      expect(record.version).toBe(1);
+      expect(Number.isSafeInteger(record.version) && record.version > 0).toBe(true);
       expect(record.difficulty).toBe("unrated");
       expect(record.aliases).toEqual([]);
       expect(record.topics.length).toBeGreaterThan(0);
@@ -178,4 +179,15 @@ it("rejeita lacuna, ID duplicada e substituição por simulado", () => {
   map[appExamQuestions.keys().next().value] = map[id];
   delete map[id];
   expect(() => validateManifestJsonl(text, map)).toThrow(/inelegível/);
+});
+
+it("exige nova versão somente quando muda o checksum do snapshot", () => {
+  const before = { id: "SYN-CTFL-00048", version: 1, checksum: "a" };
+  const after = { ...before, version: 2, checksum: "b" };
+  verifyVersions([before], [after]);
+  verifyVersions([after], [after]);
+  expect(() => verifyVersions([before], [{ ...after, version: 1 }])).toThrow();
+  expect(() => verifyVersions([before], [{ ...before, version: 2 }])).toThrow();
+  expect(() => verifyVersions([before], [])).toThrow();
+  expect(() => verifyVersions([], [after])).toThrow();
 });
