@@ -75,7 +75,7 @@ intercepta caminhos sem extensão, então o manifesto é servido estático (como
 hub). Validação pós-deploy:
 
 ```bash
-curl -fsSL https://<dominio>/manifest.jsonl | wc -l   # 431
+curl -fsSL https://<dominio>/manifest.jsonl | wc -l   # comparar com meta.live.study
 curl -fsSL https://<dominio>/manifest.jsonl | shasum -a 256
 ```
 
@@ -85,8 +85,10 @@ e commite `public/manifest.jsonl` antes do deploy.
 ## Checklist antes do primeiro deploy
 
 - [ ] `npm install && npm run build` passa localmente
-- [ ] `/manifest.jsonl` responde 200 com 431 linhas e o SHA bate com o hub
+- [ ] `/manifest.jsonl` responde 200 com uma linha por ID ativo de estudo e o SHA bate com o hub
 - [ ] `npm run preview` abre e a navegação funciona
 - [ ] Progresso persiste ao recarregar (localStorage no navegador real)
 - [ ] Exportar/Importar progresso funciona
 - [ ] Repo no GitHub com a branch principal chamada `main`
+
+Para publicar e habilitar os links, siga [a especificação SYN](docs/sdd/spec-axon-study.md).

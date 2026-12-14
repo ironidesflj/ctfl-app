@@ -128,6 +128,18 @@ function main() {
     process.exit(1);
   }
 
+  const mapPath = path.join(root, "src/synapse/data/axon-public-ids.json");
+  const mapText =
+    JSON.stringify(
+      Object.fromEntries(
+        Object.entries(built.idMap).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      ),
+      null,
+      2
+    ) + "\n";
+  if (args.check && fs.readFileSync(mapPath, "utf8") !== mapText)
+    throw new Error("mapa Axon divergente");
+  if (!args.check && outPath === path.join(root, MANIFEST_FILE)) fs.writeFileSync(mapPath, mapText);
   const digest = sha256(built.jsonl);
   const summary = `${built.total} linhas (${describe(built.counts)}); sha256 ${digest}`;
 

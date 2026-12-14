@@ -1,4 +1,20 @@
-# Pools Exclusivos: Estudo × Simulado (r13)
+# Pools de estudo e simulado · Synapse 4.3.0
+
+| Prova        | Estudo | Simulado | Noos em 13/12 | Novas |
+| ------------ | -----: | -------: | ------------: | ----: |
+| CTFL v4.0    |    342 |      158 |           220 |   122 |
+| CTAL-TA v4.0 |    266 |      184 |           110 |   156 |
+| CTAL-TM v3.0 |    305 |      195 |           101 |   204 |
+| CT-AI v2.0   |    243 |      117 |             0 |   243 |
+| CTAL-AT v2.0 |    234 |      126 |             0 |   234 |
+| Total        |  1.390 |      780 |           431 |   959 |
+
+São 2.170 questões ativas com o mesmo ID em PT e EN. O consolidado inclui
+200 CTFL-AT legadas e soma 2.370. Simulados e legado ficam fora do Noos.
+
+## Histórico das versões anteriores
+
+## Pools Exclusivos: Estudo × Simulado (r13)
 
 ## O modelo
 
@@ -125,7 +141,7 @@ pontuação (count e points), corte exato, custom proporcional, casos limite.
   mediante solicitação na inscrição; +10 min finais para transcrever o
   gabarito (não se aplica a app); exames de exemplo públicos (Sets A/B).
 
-# CTAL-TM v3.0 — v3.17.0
+## CTAL-TM v3.0 — v3.17.0
 
 200 questões: 101 de estudo e 99 exclusivas de simulado. Prova com 50
 questões e 88 pontos; aprovação a partir de 58 pontos; duração de 120 min.

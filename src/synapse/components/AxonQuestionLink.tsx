@@ -1,4 +1,4 @@
-import publicIds from "../data/axon-public-ids.json";
+import publicIds from "../data/axon-live-ids.json";
 
 interface AxonQuestionLinkProps {
   questionId: string;

@@ -39,7 +39,14 @@ jobs:
             echo "::notice::HUB_SYNC_TOKEN ausente — cópia manual continua necessária."
             exit 0
           fi
-          SHA256=$(sha256sum public/manifest.jsonl | cut -d' ' -f1)
+          for attempt in {1..30}; do
+            if curl -fsSL --max-time 15 "$URL" -o live.jsonl && cmp -s public/manifest.jsonl live.jsonl; then
+              break
+            fi
+            sleep 10
+          done
+          cmp public/manifest.jsonl live.jsonl
+          SHA256=$(sha256sum live.jsonl | cut -d' ' -f1)
           echo "sha256=$SHA256"
           curl -fsS -X POST \
             -H "Authorization: Bearer $TOKEN" \

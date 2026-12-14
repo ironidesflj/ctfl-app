@@ -62,11 +62,8 @@ jobs:
       # se o tempo passar de ~15min ou houver flake crônico de um navegador.
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
-  # D4: o app é o emissor do contrato Axon. O /manifest.jsonl publicado precisa
-  # ser byte a byte igual ao que o hub (noos.study) ingeriu e republica.
-  # Divergência = conteúdo novo sem ingestão (ou ingestão de conteúdo velho);
-  # o PR não está publicado. Job separado: não precisa do banco canônico nem de
-  # npm ci — o script só lê o arquivo commitado e baixa a cópia do hub.
+  # No PR compare as duas produções. O job test valida o candidato contra o banco.
+  # Em main mantenha a comparação estrita do commit com o Hub.
   manifest-parity:
     runs-on: ubuntu-latest
     steps:
@@ -75,4 +72,9 @@ jobs:
         with:
           node-version: 20
       - name: Compare published manifest SHA-256 with the Noos hub
-        run: npm run manifest:parity
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            node scripts/verify-axon-links.mjs
+          else
+            npm run manifest:parity
+          fi

@@ -1,5 +1,5 @@
 // Contrato público do manifesto Axon (decisão D4): o app publica
-// `/manifest.jsonl` com as 431 questões de ESTUDO, e o CI compara o SHA-256
+// `/manifest.jsonl` com as questões de ESTUDO, e o CI compara o SHA-256
 // com a cópia do hub. Este teste roda sem o banco canônico: valida o arquivo
 // commitado contra o parser/checksum reais do Axon e contra o pool de estudo
 // do próprio app (`src/synapse/data/banks/`), garantindo que nenhuma questão
@@ -42,7 +42,7 @@ for (const exam of EXAMS) {
 }
 
 describe("manifesto público /manifest.jsonl (D4)", () => {
-  it("fica em public/manifest.jsonl, termina com newline e tem 431 linhas", () => {
+  it("fica em public/manifest.jsonl, termina com newline e cobre o estudo", () => {
     expect(path.basename(manifestPath)).toBe("manifest.jsonl");
     expect(path.dirname(manifestPath)).toBe(path.join(root, "public"));
     expect(text.endsWith("\n")).toBe(true);
@@ -82,7 +82,7 @@ describe("manifesto público /manifest.jsonl (D4)", () => {
     }
   });
 
-  it("tem as contagens do hub: CTFL 220, CTAL-TA 110, CTAL-TM 101", () => {
+  it("acompanha o estudo ativo por prova", () => {
     const certOf = new Map(EXAMS.map((exam) => [exam.axonCode, exam.cert]));
     const counts = {};
     for (const record of records) {
@@ -106,9 +106,9 @@ describe("manifesto público /manifest.jsonl (D4)", () => {
     }
   });
 
-  it("cobre as 431 questões reservadas do Axon (subconjunto de ESTUDO), sem pool de simulado", () => {
+  it("cobre as questões reservadas do Axon (subconjunto de ESTUDO), sem pool de simulado", () => {
     // O mapa do app (internalId → ID público) é a ponte entre banco e manifesto.
-    // Novas questões de estudo podem existir sem ID Axon enquanto aguardam minting no hub.
+    expect(new Set(Object.keys(appIdMap))).toEqual(new Set(appStudyQuestions.keys()));
     expect(Object.keys(appIdMap)).toHaveLength(RESERVED_STUDY_IDS);
     for (const internalId of Object.keys(appIdMap)) {
       expect(appStudyQuestions.has(internalId)).toBe(true);
@@ -140,7 +140,10 @@ describe("manifesto público /manifest.jsonl (D4)", () => {
   it("é determinístico: serialização canônica reconstrói o arquivo byte a byte", () => {
     expect(serializeManifest(records)).toBe(text);
     // validateManifestJsonl é a mesma trava usada pelo gerador/prebuild.
-    expect(validateManifestJsonl(text)).toEqual({ counts: EXPECTED_STUDY_COUNTS, total: 431 });
+    expect(validateManifestJsonl(text)).toEqual({
+      counts: EXPECTED_STUDY_COUNTS,
+      total: RESERVED_STUDY_IDS,
+    });
   });
 
   it("reprova conteúdo adulterado (checksum) e ordem trocada", () => {
@@ -156,4 +159,23 @@ describe("manifesto público /manifest.jsonl (D4)", () => {
     [swapped[0], swapped[1]] = [swapped[1], swapped[0]];
     expect(() => validateManifestJsonl(swapped.join("\n").concat("\n"))).toThrow(/ordem/);
   });
+});
+
+it("preserva cada vínculo publicado e exclui links sem registro", () => {
+  const live = JSON.parse(
+    fs.readFileSync(path.join(root, "src/synapse/data/axon-live-ids.json"), "utf8")
+  );
+  for (const [id, pub] of Object.entries(live)) expect(appIdMap[id]).toBe(pub);
+});
+
+it("rejeita lacuna, ID duplicada e substituição por simulado", () => {
+  expect(() => validateManifestJsonl(rawLines.slice(1).join("\n") + "\n")).toThrow();
+  expect(() =>
+    validateManifestJsonl([rawLines[1], ...rawLines.slice(1)].join("\n") + "\n")
+  ).toThrow(/duplicad/);
+  const map = { ...appIdMap };
+  const id = Object.keys(map)[0];
+  map[appExamQuestions.keys().next().value] = map[id];
+  delete map[id];
+  expect(() => validateManifestJsonl(text, map)).toThrow(/inelegível/);
 });
