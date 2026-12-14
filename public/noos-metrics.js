@@ -9,17 +9,34 @@
   window.__noosMetrics = true;
   const key = "noos.metrics.v1",
     url = "https://cortex.noos.study/events";
-  const tags = new URLSearchParams(location.search);
-  const variant = tags.get("utm_content") || "";
+  const params = new URLSearchParams(location.search);
+  const source = params.get("utm_source");
+  const content = params.get("utm_content") || "";
+  const formats = new Map([
+    ["linkedin", ["organic_social", "texto"]],
+    ["instagram", ["organic_social", "carrossel", "quiz"]],
+    ["reddit", ["organic_social", "texto"]],
+    ["youtube", ["video", "video"]],
+    ["tiktok", ["video", "video"]],
+    ["telegram", ["messaging", "quiz", "texto"]],
+    ["newsletter", ["email", "email"]],
+    ["google", ["referral", "pagina"]],
+  ]);
+  const [medium, ...allowed] = formats.get(source) || [];
+  const legacy = source === "linkedin";
+  const match = legacy ? null : /^v2_([a-z]+)_(.+)$/.exec(content);
+  const topic = legacy ? content : match && allowed.includes(match[1]) ? match[2] : "";
+  const variant = legacy ? content : source + "_" + content;
+  const keys = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
+  const tagged =
+    medium &&
+    params.get("utm_medium") === medium &&
+    keys.every((k) => params.getAll(k).length === 1);
   const marked =
+    tagged &&
     app === "synapse" &&
-    tags.get("utm_source") === "linkedin" &&
-    tags.get("utm_medium") === "organic_social" &&
-    tags.get("utm_campaign") === "ctfl_fundamentos" &&
-    /^(desafio|explicacao)_ctfl_(00001|00006|00010|00019)(_direto)?$/.test(variant) &&
-    ["utm_source", "utm_medium", "utm_campaign", "utm_content"].every(
-      (k) => tags.getAll(k).length === 1
-    );
+    params.get("utm_campaign") === "ctfl_fundamentos" &&
+    /^(desafio|explicacao)_ctfl_(00001|00006|00010|00019)(_direto)?$/.test(topic);
   const read = () => {
     try {
       return JSON.parse(localStorage.getItem(key) || "null");
