@@ -6,20 +6,6 @@
 // uma cópia pública (`/manifestos/SYN.jsonl`). Os dois arquivos devem ser
 // byte a byte iguais — o CI compara o SHA-256.
 //
-// Regras travadas aqui:
-//   - fonte das questões = banco canônico (repo ctfl-question-bank-ptbr),
-//     pool "study" apenas; o pool de simulado NUNCA entra no manifesto;
-//   - 431 IDs reservados para CTFL (220), CTAL-TA (110) e CTAL-TM (101);
-//   - `aliases: []`, `lang: "pt-BR"`, `difficulty: "unrated"`, `version: 1`;
-//   - snapshot = { statement, options, answer, reference, referenceTitle };
-//   - checksum = computeChecksum(snapshot) da lib @ironidesflj/axon;
-//   - ordem = ordem das provas no Axon (CTFL, CTAL-TA, CTAL-TM) e, dentro de
-//     cada prova, id público crescente. Essa é a ordem do arquivo do hub; por
-//     isso o SHA bate. Reordenar o arquivo quebra a paridade.
-//
-// O gerador só escreve o arquivo; a validação (`validateManifestJsonl`) relê o
-// texto com o parser do próprio Axon e reprova qualquer linha inválida.
-
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,16 +13,6 @@ import { computeChecksum, parseManifest, verifyChecksum } from "@ironidesflj/axo
 
 /** Caminho relativo do manifesto público dentro do repositório do app. */
 export const MANIFEST_FILE = "public/manifest.jsonl";
-
-/** Total de IDs de estudo reservados no Axon (contrato público atual). */
-export const RESERVED_STUDY_IDS = 431;
-
-/** Prova → questões de estudo no manifesto (contrato público de 431 linhas). */
-export const EXPECTED_STUDY_COUNTS = {
-  CTFL: 220,
-  "CTAL-TA": 110,
-  "CTAL-TM": 101,
-};
 
 /** Nove campos do contrato, na ordem em que são serializados. */
 export const MANIFEST_FIELDS = [
@@ -62,7 +38,40 @@ export const EXAMS = [
   { slug: "ctfl", cert: "CTFL", axonCode: "CTFL" },
   { slug: "ctal-ta", cert: "CTAL-TA", axonCode: "CTALTA" },
   { slug: "ctal-tm", cert: "CTAL-TM", axonCode: "CTALTM" },
+  { slug: "ct-ai", cert: "CT-AI", axonCode: "CTAI" },
+  { slug: "ctal-at", cert: "CTAL-AT", axonCode: "CTALAT" },
 ];
+
+const dataDir = path.join(appRoot(), "src/synapse/data");
+const meta = readJson(path.join(dataDir, "banks/meta.json"));
+const active = fs
+  .readdirSync(path.join(dataDir, "banks"))
+  .filter((name) => name.endsWith(".json") && !name.endsWith("-exam.json") && name !== "meta.json")
+  .sort();
+if (
+  JSON.stringify(active) !== JSON.stringify(EXAMS.map((e) => e.slug + ".json").sort()) ||
+  meta.live.certs !== EXAMS.length
+)
+  throw new Error("certificação ativa ausente");
+const study = new Map();
+const all = new Set();
+export const EXPECTED_STUDY_COUNTS = {};
+for (const exam of EXAMS) {
+  for (const kind of ["study", "exam"]) {
+    const rows = readAppBank(appRoot(), exam.slug, kind);
+    if (rows.length !== meta.perCert[exam.slug][kind])
+      throw new Error("meta divergente " + exam.slug);
+    if (kind === "study") EXPECTED_STUDY_COUNTS[exam.cert] = rows.length;
+    for (const q of rows) {
+      if (all.has(q.id)) throw new Error("ID duplicada entre pools " + q.id);
+      all.add(q.id);
+      if (kind === "study") study.set(q.id, { q, exam });
+    }
+  }
+}
+export const RESERVED_STUDY_IDS = study.size;
+if (study.size !== meta.live.study || all.size !== meta.live.total)
+  throw new Error("meta.live divergente");
 
 /** Hosts aceitos para a referência bibliográfica do snapshot. */
 const REFERENCE_HOSTS = [
@@ -103,6 +112,7 @@ export function buildManifestRecords({ bankDir, appRoot: root = appRoot() } = {}
   if (!bankDir) throw new Error("informe o diretório do banco canônico (ou AXON_BANK_DIR)");
   const bank = readJson(path.join(bankDir, "synapse-question-bank.json"));
   const questions = new Map(bank.questions.map((question) => [question.id, question]));
+  if (questions.size !== bank.questions.length) throw new Error("ID canônica duplicada");
   const records = [];
   const expectedIdMap = {};
   const counts = {};
@@ -134,11 +144,16 @@ export function buildManifestRecords({ bankDir, appRoot: root = appRoot() } = {}
     if (appById.size !== appQuestions.length) {
       throw new Error(`${exam.slug}: IDs duplicadas no pool de estudo do app`);
     }
-    if (appQuestions.length < ledger.mappings.length) {
+    if (
+      appQuestions.length !== ledger.mappings.length ||
+      ledger.lastIssued !== ledger.mappings.length
+    ) {
       throw new Error(`${exam.slug}: o pool de estudo do app perdeu questões do ledger canônico`);
     }
     const appExamIds = new Set(readAppBank(root, exam.slug, "exam").map((question) => question.id));
-    for (const mapping of ledger.mappings) {
+    for (const [i, mapping] of ledger.mappings.entries()) {
+      if (mapping.publicId !== "SYN-" + exam.axonCode + "-" + String(i + 1).padStart(5, "0"))
+        throw new Error("sequência inválida " + mapping.publicId);
       if (appExamIds.has(mapping.internalId)) {
         throw new Error(
           `${exam.slug}: questão reservada Axon vazou para simulado: ${mapping.internalId}`
@@ -182,7 +197,11 @@ export function buildManifestRecords({ bankDir, appRoot: root = appRoot() } = {}
       }
       expectedIdMap[item.internalId] = item.publicId;
       const referenceHost = new URL(item.reference).hostname;
-      if (!REFERENCE_HOSTS.includes(referenceHost) || !item.referenceTitle) {
+      if (
+        !item.reference.startsWith("https://") ||
+        !REFERENCE_HOSTS.includes(referenceHost) ||
+        !item.referenceTitle
+      ) {
         throw new Error(`referência ausente: ${item.publicId}`);
       }
 
@@ -236,16 +255,10 @@ export function buildManifestRecords({ bankDir, appRoot: root = appRoot() } = {}
     );
   }
 
-  const appIdMap = readJson(path.join(root, "src/synapse/data/axon-public-ids.json"));
-  if (
-    Object.keys(appIdMap).length !== records.length ||
-    Object.entries(expectedIdMap).some(
-      ([internalId, publicId]) => appIdMap[internalId] !== publicId
-    )
-  ) {
-    throw new Error("o mapa de IDs Axon do app difere do conjunto candidato canônico");
+  const live = readJson(path.join(root, "src/synapse/data/axon-live-ids.json"));
+  for (const [id, publicId] of Object.entries(live)) {
+    if (expectedIdMap[id] !== publicId) throw new Error("vínculo publicado alterado " + id);
   }
-
   // Ordem do arquivo: provas na ordem de EXAMS, id crescente dentro da prova.
   // Ordenar explicitamente garante determinismo mesmo que o ledger mude de
   // ordem — a ordem é parte do SHA público, não um detalhe de implementação.
@@ -262,7 +275,7 @@ export function buildManifestRecords({ bankDir, appRoot: root = appRoot() } = {}
     assertRecordShape(record);
   }
 
-  return { records: ordered, counts, heldCount };
+  return { records: ordered, counts, heldCount, expectedIdMap };
 }
 
 /** Serialização canônica: uma linha JSON por registro, newline no fim. */
@@ -295,8 +308,13 @@ export function assertRecordShape(record) {
  */
 export function validateManifestJsonl(
   text,
-  { expectedCounts = EXPECTED_STUDY_COUNTS, expectedTotal = RESERVED_STUDY_IDS } = {}
+  idMap = readJson(path.join(dataDir, "axon-public-ids.json"))
 ) {
+  const expectedCounts = EXPECTED_STUDY_COUNTS,
+    expectedTotal = study.size;
+  const inverse = new Map(Object.entries(idMap).map(([id, pub]) => [pub, study.get(id)]));
+  if (Object.keys(idMap).length !== expectedTotal || inverse.size !== expectedTotal)
+    throw new Error("mapa incompleto ou duplicado");
   if (typeof text !== "string" || text.length === 0) {
     throw new Error("manifesto vazio");
   }
@@ -339,6 +357,34 @@ export function validateManifestJsonl(
     seen.add(record.id);
     const examIndex = EXAMS.findIndex((exam) => exam.axonCode === record.exam);
     if (examIndex === -1) throw new Error(`linha ${i + 1}: prova desconhecida ${record.exam}`);
+    const entry = inverse.get(record.id);
+    if (
+      !entry ||
+      entry.exam.axonCode !== record.exam ||
+      !record.id.startsWith("SYN-" + record.exam + "-")
+    )
+      throw new Error("ID inelegível " + record.id);
+    const { q } = entry;
+    const snap = record.snapshot;
+    if (
+      ["pt", "en"].some(
+        (lang) =>
+          !q.exp[lang]?.trim() ||
+          !q.q[lang]?.trim() ||
+          q.options[lang].length !== 4 ||
+          q.options[lang].some((o) => !o.trim())
+      ) ||
+      !Number.isInteger(q.answer) ||
+      q.answer < 0 ||
+      q.answer >= 4 ||
+      snap.statement !== q.q.pt ||
+      JSON.stringify(snap.options) !== JSON.stringify(q.options.pt) ||
+      snap.answer !== String.fromCharCode(65 + q.answer) ||
+      !snap.referenceTitle.trim() ||
+      !snap.reference.startsWith("https://") ||
+      !REFERENCE_HOSTS.includes(new URL(snap.reference).hostname)
+    )
+      throw new Error("snapshot divergente " + record.id);
     const cert = EXAMS[examIndex].cert;
     counts[cert] = (counts[cert] ?? 0) + 1;
     if (examIndex < previousExam) {
@@ -360,10 +406,13 @@ export function validateManifestJsonl(
 
 /** Constrói o manifesto completo e o valida antes de devolver o texto. */
 export function buildManifest({ bankDir, appRoot: root = appRoot() } = {}) {
-  const { records, counts, heldCount } = buildManifestRecords({ bankDir, appRoot: root });
+  const { records, counts, heldCount, expectedIdMap } = buildManifestRecords({
+    bankDir,
+    appRoot: root,
+  });
   const jsonl = serializeManifest(records);
   // validateManifestJsonl é a trava final: relê as linhas com o parser do Axon
   // e confere checksum, campos, contagens e ordem. Se divergir, não publica.
-  const validated = validateManifestJsonl(jsonl);
-  return { jsonl, records, counts, heldCount, total: validated.total };
+  const validated = validateManifestJsonl(jsonl, expectedIdMap);
+  return { idMap: expectedIdMap, jsonl, records, counts, heldCount, total: validated.total };
 }

@@ -1,32 +1,29 @@
 # Synapse — Multi-Certificação ISTQB
 
-App de preparação para exames de certificação ISTQB. A versão 4.1.0 está na
+App de preparação para exames de certificação ISTQB. A versão 4.3.0 está na
 `main` e em produção. Usa React + Vite, pode ser instalada como PWA e oferece
 suporte offline.
 
-## Catálogo de conteúdo (1.100 questões)
+## Catálogo ativo
 
-**Certificações disponíveis:**
+| Prova        | Estudo | Simulado | Noos em 13/12 | Novas |
+| ------------ | -----: | -------: | ------------: | ----: |
+| CTFL v4.0    |    342 |      158 |           220 |   122 |
+| CTAL-TA v4.0 |    266 |      184 |           110 |   156 |
+| CTAL-TM v3.0 |    305 |      195 |           101 |   204 |
+| CT-AI v2.0   |    243 |      117 |             0 |   243 |
+| CTAL-AT v2.0 |    234 |      126 |             0 |   234 |
+| Total        |  1.390 |      780 |           431 |   959 |
 
-- **CTFL v4.0:** 300 questões
-- **CTAL-TA v4.0:** 200 questões
-- **CTAL-TM v3.0:** 200 questões
-
-**Roadmap:**
-
-- **CT-AI v2.0:** 200 itens (em breve)
-- **CTAL-AT v2.0:** previsto; conteúdo ainda não publicado
-
-**Conteúdo Legado:**
-
-- **CTFL-AT (Agile Tester v2014):** 200 itens (adormecido/sunset pela ISTQB, substituído pelo CTAL-AT v2.0. O conteúdo é mantido no repositório por razões de arquivo, mas não entrará no roadmap de lançamentos).
+São 2.170 questões ativas com o mesmo ID em PT e EN. O consolidado inclui
+200 CTFL-AT legadas e soma 2.370. Simulados e legado ficam fora do Noos.
 
 ## Funcionalidades
 
-- **Quiz — modo Estudo:** pool exclusivo (CTFL: 220; CTAL-TA: 110; CTAL-TM: 101), feedback por questão, filtra domínio/quantidade,
+- **Quiz — modo Estudo:** pool exclusivo, feedback por questão, filtra domínio/quantidade,
   marca questões, oferece modo **"Errei antes"** e treino dirigido por
   capítulo/K-level.
-- **Quiz — modo Simulado:** pool exclusivo (CTFL: 80; CTAL-TA: 90; CTAL-TM: 99), questões
+- **Quiz — modo Simulado:** pool exclusivo, questões
   estratificadas pelo blueprint oficial de capítulo e K-level (CTFL: 40q/60min;
   CTAL-TA: 45q/120min e pontuação K2=1, K3=2, K4=3; corte 51/78), personalização,
   grade de navegação, rascunho persistido, retomada e revisão no fim.
@@ -47,7 +44,7 @@ suporte offline.
   rota ou o estado atual.
 - **Feedback:** link global e seção institucional abrem um Issue Form público no
   GitHub; o app não envia nem armazena progresso, respostas ou dados pessoais.
-- **Banco:** três certificações disponíveis, com pools de estudo/simulado
+- **Banco:** cinco certificações disponíveis, com pools de estudo/simulado
   separados e distribuição conforme o blueprint de cada exame. A revisão
   editorial e as guardas do banco CTAL-TM seguem em andamento; consulte o
   changelog e o SDD antes de tratar esse conteúdo como editorialmente fechado.
@@ -97,11 +94,10 @@ workflows do repositório do banco.
 
 ## Manifesto Axon público
 
-O app publica `/manifest.jsonl` na raiz: o contrato Axon das 431 questões de
-**estudo** (CTFL 220, CTAL-TA 110, CTAL-TM 101), nove campos por linha, `pt-BR`,
-`aliases: []` e checksum Axon. O pool de simulado nunca entra. A cópia pública
-do hub (`https://noos.study/manifestos/SYN.jsonl`) precisa ser byte a byte igual
-à do app — o CI compara o SHA-256 e reprova divergência.
+O arquivo `/manifest.jsonl` contém um registro pt-BR por questão de estudo.
+O lote preparado cobre as cinco provas. Os links de comunidade permanecem
+restritos aos IDs já publicados até a confirmação da cópia do Hub e das rotas
+PT/EN. O checksum Axon cobre o snapshot. A explicação bilíngue fica no app.
 
 ```bash
 npm run manifest -- ../ctfl-question-bank-ptbr  # gera public/manifest.jsonl do banco canônico

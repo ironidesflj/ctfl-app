@@ -1,5 +1,25 @@
 # Changelog
 
+## Em preparação · Axon SYN
+
+959 registros adicionais de estudo. A ativação dos links depende da publicação no Hub.
+
+## v4.3.0 · PR #47
+
+CTAL-AT v2.0 ativa em PT/EN com estudo e simulado.
+
+| Prova        | Estudo | Simulado | Noos em 13/12 | Novas |
+| ------------ | -----: | -------: | ------------: | ----: |
+| CTFL v4.0    |    342 |      158 |           220 |   122 |
+| CTAL-TA v4.0 |    266 |      184 |           110 |   156 |
+| CTAL-TM v3.0 |    305 |      195 |           101 |   204 |
+| CT-AI v2.0   |    243 |      117 |             0 |   243 |
+| CTAL-AT v2.0 |    234 |      126 |             0 |   234 |
+| Total        |  1.390 |      780 |           431 |   959 |
+
+São 2.170 questões ativas com o mesmo ID em PT e EN. O consolidado inclui
+200 CTFL-AT legadas e soma 2.370. Simulados e legado ficam fora do Noos.
+
 ## v4.1.0 — integrada à main em 2026-10-29
 
 - Synapse baseada em React + Vite, com bancos de estudo e simulado separados

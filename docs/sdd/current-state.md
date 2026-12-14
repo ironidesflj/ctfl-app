@@ -1,3 +1,25 @@
+# Synapse 4.3.0 · 13/12/2026
+
+Banco 1.11.0 integrado pelo PR #13 (`ab36c7d`). A base 4.3.0
+(`964cab8`) tem 431 links publicados. O candidato adiciona 959 registros.
+A integração no Hub depende de revisão manual.
+
+| Prova        | Estudo | Simulado | Noos em 13/12 | Novas |
+| ------------ | -----: | -------: | ------------: | ----: |
+| CTFL v4.0    |    342 |      158 |           220 |   122 |
+| CTAL-TA v4.0 |    266 |      184 |           110 |   156 |
+| CTAL-TM v3.0 |    305 |      195 |           101 |   204 |
+| CT-AI v2.0   |    243 |      117 |             0 |   243 |
+| CTAL-AT v2.0 |    234 |      126 |             0 |   234 |
+| Total        |  1.390 |      780 |           431 |   959 |
+
+São 2.170 questões ativas com o mesmo ID em PT e EN. O consolidado inclui
+200 CTFL-AT legadas e soma 2.370. Simulados e legado ficam fora do Noos.
+
+Próxima etapa conforme [especificação de publicação](spec-axon-study.md).
+
+## Registro histórico
+
 # Estado do SDD — 2026-11-06
 
 ## Estado atual
