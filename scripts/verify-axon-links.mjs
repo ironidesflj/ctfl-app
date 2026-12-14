@@ -40,7 +40,8 @@ const dir = "src/synapse/data/";
 const live = dir + "axon-live-ids.json";
 const candidate = dir + "axon-public-ids.json";
 const map = JSON.parse(fs.readFileSync(candidate));
-for (const [id, pub] of Object.entries(JSON.parse(fs.readFileSync(live)))) {
+const active = JSON.parse(fs.readFileSync(live));
+for (const [id, pub] of Object.entries(active)) {
   assert(ids.has(pub) && map[id] === pub, pub);
 }
 console.log(hash(app), ids.size, "SYN", sitemap.size, "URLs totais");
@@ -48,4 +49,6 @@ if (process.argv.includes("--activate")) {
   assert.equal(hash(app), hash(fs.readFileSync("public/manifest.jsonl")));
   assert.deepEqual(new Set(Object.values(map)), ids);
   fs.copyFileSync(candidate, live);
+} else {
+  assert.deepEqual(new Set(Object.values(active)), ids, "links ativos divergentes do Hub");
 }

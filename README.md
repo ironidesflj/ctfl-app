@@ -6,14 +6,14 @@ suporte offline.
 
 ## Catálogo ativo
 
-| Prova        | Estudo | Simulado | Noos em 13/12 | Novas |
-| ------------ | -----: | -------: | ------------: | ----: |
-| CTFL v4.0    |    342 |      158 |           220 |   122 |
-| CTAL-TA v4.0 |    266 |      184 |           110 |   156 |
-| CTAL-TM v3.0 |    305 |      195 |           101 |   204 |
-| CT-AI v2.0   |    243 |      117 |             0 |   243 |
-| CTAL-AT v2.0 |    234 |      126 |             0 |   234 |
-| Total        |  1.390 |      780 |           431 |   959 |
+| Prova        | Estudo | Simulado | Noos antes | Noos agora |
+| ------------ | -----: | -------: | ---------: | ---------: |
+| CTFL v4.0    |    342 |      158 |        220 |        342 |
+| CTAL-TA v4.0 |    266 |      184 |        110 |        266 |
+| CTAL-TM v3.0 |    305 |      195 |        101 |        305 |
+| CT-AI v2.0   |    243 |      117 |          0 |        243 |
+| CTAL-AT v2.0 |    234 |      126 |          0 |        234 |
+| Total        |  1.390 |      780 |        431 |      1.390 |
 
 São 2.170 questões ativas com o mesmo ID em PT e EN. O consolidado inclui
 200 CTFL-AT legadas e soma 2.370. Simulados e legado ficam fora do Noos.
@@ -95,9 +95,8 @@ workflows do repositório do banco.
 ## Manifesto Axon público
 
 O arquivo `/manifest.jsonl` contém um registro pt-BR por questão de estudo.
-O lote preparado cobre as cinco provas. Os links de comunidade permanecem
-restritos aos IDs já publicados até a confirmação da cópia do Hub e das rotas
-PT/EN. O checksum Axon cobre o snapshot. A explicação bilíngue fica no app.
+As 1.390 questões de estudo oferecem acesso à comunidade em PT e EN.
+O Hub exibe a questão em português nos dois idiomas. O checksum Axon cobre o snapshot. A explicação bilíngue fica no app.
 
 ```bash
 npm run manifest -- ../ctfl-question-bank-ptbr  # gera public/manifest.jsonl do banco canônico
@@ -108,7 +107,10 @@ npm run manifest:parity                         # compara SHA-256 com o hub
 
 O Vite copia `public/` para `dist/`, então o build já publica o arquivo. Depois
 de mudar questão de estudo, regenere e commite `public/manifest.jsonl` no mesmo
-PR; se o SHA divergir do hub, o hub ainda não ingeriu o manifesto novo.
+PR. Depois da ingestão e da publicação no Hub, execute
+`node scripts/verify-axon-links.mjs --activate` e revise a atualização do
+mapa de links em PR separado. Investigue qualquer divergência de SHA antes
+da ativação.
 
 ## Qualidade
 

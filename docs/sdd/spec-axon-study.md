@@ -1,17 +1,18 @@
 # Publicação de estudo SYN · 13/12/2026
 
-Banco 1.11.0 integrado pelo PR #13 (`ab36c7d`). A base 4.3.0
-(`964cab8`) tem 431 links publicados. O candidato adiciona 959 registros.
-A integração no Hub depende de revisão manual.
+Banco 1.11.0 integrado pelo PR #13 (`ab36c7d`). O Synapse publicou o
+manifesto no PR #50 (`06bd756`) e o Hub o incorporou no PR #32 (`9643ed4`).
+Os 959 novos links somam-se aos 431 existentes. As cinco provas oferecem
+acesso à comunidade em PT e EN para todas as questões de estudo.
 
-| Prova        | Estudo | Simulado | Noos em 13/12 | Novas |
-| ------------ | -----: | -------: | ------------: | ----: |
-| CTFL v4.0    |    342 |      158 |           220 |   122 |
-| CTAL-TA v4.0 |    266 |      184 |           110 |   156 |
-| CTAL-TM v3.0 |    305 |      195 |           101 |   204 |
-| CT-AI v2.0   |    243 |      117 |             0 |   243 |
-| CTAL-AT v2.0 |    234 |      126 |             0 |   234 |
-| Total        |  1.390 |      780 |           431 |   959 |
+| Prova        | Estudo | Simulado | Noos antes | Noos agora |
+| ------------ | -----: | -------: | ---------: | ---------: |
+| CTFL v4.0    |    342 |      158 |        220 |        342 |
+| CTAL-TA v4.0 |    266 |      184 |        110 |        266 |
+| CTAL-TM v3.0 |    305 |      195 |        101 |        305 |
+| CT-AI v2.0   |    243 |      117 |          0 |        243 |
+| CTAL-AT v2.0 |    234 |      126 |          0 |        234 |
+| Total        |  1.390 |      780 |        431 |      1.390 |
 
 São 2.170 questões ativas com o mesmo ID em PT e EN. O consolidado inclui
 200 CTFL-AT legadas e soma 2.370. Simulados e legado ficam fora do Noos.
