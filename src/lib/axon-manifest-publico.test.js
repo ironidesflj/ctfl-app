@@ -181,7 +181,7 @@ it("rejeita lacuna, ID duplicada e substituição por simulado", () => {
   expect(() => validateManifestJsonl(text, map)).toThrow(/inelegível/);
 });
 
-it("exige nova versão somente quando muda o checksum do snapshot", () => {
+it("exige nova versão quando muda o conteúdo coberto pelo checksum", () => {
   const before = { id: "SYN-CTFL-00048", version: 1, checksum: "a" };
   const after = { ...before, version: 2, checksum: "b" };
   verifyVersions([before], [after]);
@@ -190,4 +190,18 @@ it("exige nova versão somente quando muda o checksum do snapshot", () => {
   expect(() => verifyVersions([before], [{ ...before, version: 2 }])).toThrow();
   expect(() => verifyVersions([before], [])).toThrow();
   expect(() => verifyVersions([], [after])).toThrow();
+});
+
+it("versiona a mudança isolada do título mesmo com o mesmo checksum Axon", () => {
+  const original = records[0];
+  const edited = {
+    ...original,
+    version: original.version + 1,
+    snapshot: { ...original.snapshot, referenceTitle: "Outro título" },
+  };
+  expect(verifyChecksum(edited)).toBe(true);
+  verifyVersions([original], [edited]);
+  expect(() => verifyVersions([original], [{ ...edited, version: original.version }])).toThrow(
+    /versão/
+  );
 });
