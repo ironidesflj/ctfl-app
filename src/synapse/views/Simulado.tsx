@@ -499,6 +499,7 @@ export function Simulado() {
     const rs = c.exam;
     if (!rs) return;
     finishedRef.current = true;
+    window.dispatchEvent(new CustomEvent("noos:metrics", { detail: { type: "finish" } }));
     if (timerRef.current) clearInterval(timerRef.current);
     /* o rascunho é gravado na chave global E na por cert (store.tsx:263);
        sem a cert a chave por cert sobrevive e o banner de retomada volta. */
@@ -657,6 +658,7 @@ export function Simulado() {
     if (exam.custom && customPool === 0) return;
     const qs = exam.custom ? buildCustom() : buildOfficial();
     if (!qs.length) return;
+    window.dispatchEvent(new CustomEvent("noos:metrics", { detail: { type: "start" } }));
     const optOrder = qs.map((q) => shuffle(q.options[lang].map((_x, i) => i)));
     dispatch({
       type: "START",

@@ -149,6 +149,6 @@ Synapse é um projeto independente, sem vínculo, patrocínio ou endosso do ISTQ
 ## Privacidade
 
 - Progresso de estudo é **local ao dispositivo** (localStorage/IndexedDB); o app não envia dado de estudo para servidor.
-- Sem cookies de terceiros, sem analytics e sem anúncios (por decisão de produto).
+- Sem anúncios e sem cookies de terceiros. Métricas opcionais em Sobre, desativadas por padrão. Revogar apaga os eventos sem alterar o progresso.
 - O canal de feedback é público e opcional; não inclua dado pessoal nem resultado de prova.
 - Detalhes e direitos (LGPD): consulte a seção "Sobre" do app e a política do canal de feedback.
