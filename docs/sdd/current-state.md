@@ -19,7 +19,8 @@ seguem em PRs separados.
 Banco PR #14. O download oficial 5745 substitui o PDF com erro 403 em
 111 registros. Em cada edição, incrementar a versão do snapshot no banco,
 regenerar o manifesto e validar contra a publicação anterior. O PR exige
-incremento unitário se o checksum mudar e versão estável nos demais casos.
+incremento unitário se o checksum ou o título da referência mudar. O título
+não entra no checksum do Axon 0.3 e é comparado separadamente.
 Após o deploy, aguardar revisão manual da ingestão e conferir a paridade.
 SYN-CTALTA-00110 mantém a fonte ASQ com ressalva de acesso automatizado.
 

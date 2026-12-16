@@ -10,6 +10,8 @@ preservados e podem estar incorretos.
 
 ## Revisão de referências SYN
 
+O CI verifica também mudanças isoladas no título da referência, que não alteram o checksum do Axon 0.3.
+
 A revisão de referências recupera o acesso ao syllabus CTAL-TA v4.0 para
 108 questões CTAL-TA e três CTFL. O snapshot passa à versão 2 apenas nos
 111 registros alterados. IDs, alternativas e respostas permanecem iguais.
